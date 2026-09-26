@@ -27,7 +27,8 @@ class HandleInertiaRequests extends Middleware
                     'email' => $user->email,
                     'departamento_id' => $user->departamento_id,
                     'status' => $user->status,
-                    'superadmin' => $user->superadmin,
+                    'superadmin' => (bool) $user->superadmin,
+                    'can_manage_empresa' => $user->canManageEmpresa(),
                 ] : null,
                 'permissions' => $user
                     ? $user->getAllPermissions()->pluck('name')->values()->all()
@@ -36,6 +37,7 @@ class HandleInertiaRequests extends Middleware
                     ? $user->getRoleNames()->values()->all()
                     : [],
             ],
+            'empresa' => fn () => \App\Models\ConfiguracionEmpresa::obtener()->toSharedArray(),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

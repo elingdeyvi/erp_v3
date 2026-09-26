@@ -24,7 +24,7 @@ const submit = () => {
             <h3 class="mb-0">Formularios</h3>
         </template>
         <template #breadcrumb>
-            <li class="breadcrumb-item"><Link :href="route('dashboard')">Home</Link></li>
+            <li class="breadcrumb-item"><Link :href="route('dashboard')">Inicio</Link></li>
             <li class="breadcrumb-item active">Formularios</li>
         </template>
 
@@ -41,7 +41,7 @@ const submit = () => {
                                 <input v-model="form.name" type="text" class="form-control" required />
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Email</label>
+                                <label class="form-label">Correo</label>
                                 <input v-model="form.email" type="email" class="form-control" required />
                             </div>
                             <div class="mb-3">

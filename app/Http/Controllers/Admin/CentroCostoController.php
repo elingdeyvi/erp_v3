@@ -11,16 +11,24 @@ use Inertia\Response;
 
 class CentroCostoController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $centros = CentroCosto::query()->orderByDesc('id_cc')->paginate(15);
+        $openModal = $request->boolean('create') || $request->filled('edit');
+        $centro = null;
+        if ($request->filled('edit')) {
+            $centro = CentroCosto::query()->findOrFail($request->integer('edit'));
+        }
 
-        return Inertia::render('Admin/CentroCostos/Index', compact('centros'));
+        return Inertia::render('Admin/CentroCostos/Index', [
+            'centros' => CentroCosto::query()->orderByDesc('id_cc')->paginate(15),
+            'openModal' => $openModal,
+            'centro' => $centro,
+        ]);
     }
 
-    public function create(): Response
+    public function create(): RedirectResponse
     {
-        return Inertia::render('Admin/CentroCostos/Form', ['centro' => null]);
+        return redirect()->route('admin.centro-costos.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -37,9 +45,9 @@ class CentroCostoController extends Controller
         return redirect()->route('admin.centro-costos.index')->with('success', 'Centro de costo creado.');
     }
 
-    public function edit(CentroCosto $centroCosto): Response
+    public function edit(CentroCosto $centroCosto): RedirectResponse
     {
-        return Inertia::render('Admin/CentroCostos/Form', ['centro' => $centroCosto]);
+        return redirect()->route('admin.centro-costos.index', ['edit' => $centroCosto->id_cc]);
     }
 
     public function update(Request $request, CentroCosto $centroCosto): RedirectResponse

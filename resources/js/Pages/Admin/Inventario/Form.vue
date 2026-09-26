@@ -19,7 +19,7 @@ const submit = () => form.put(route('admin.inventario.update', props.inventario.
             <form class="row g-3" @submit.prevent="submit">
                 <div class="col-md-4"><label class="form-label">Cantidad</label><input v-model="form.cantidad" type="number" step="0.01" min="0" class="form-control" required /></div>
                 <div class="col-md-4"><label class="form-label">Ubicación</label><input v-model="form.ubicacion" class="form-control" /></div>
-                <div class="col-md-4"><label class="form-label">Status</label><input v-model="form.status" type="number" class="form-control" required /></div>
+                <div class="col-md-4"><label class="form-label">Estado</label><input v-model="form.status" type="number" class="form-control" required /></div>
                 <div class="col-12 d-flex gap-2">
                     <button class="btn btn-primary" :disabled="form.processing">Guardar</button>
                     <Link :href="route('admin.inventario.index')" class="btn btn-secondary">Cancelar</Link>

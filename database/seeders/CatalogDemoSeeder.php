@@ -75,13 +75,13 @@ class CatalogDemoSeeder extends Seeder
         }
 
         $configs = [
-            ['clave_config' => '1', 'descripcion' => 'Nombre Empresa', 'valor' => 'VERTAB OIL SERVICES S. A. de C.V.', 'tipo_config' => 'nom_empresa'],
-            ['clave_config' => '2', 'descripcion' => 'Nombre corto empresa', 'valor' => 'VERTAB', 'tipo_config' => 'nom_cort_empresa'],
+            ['clave_config' => '1', 'descripcion' => 'Nombre Empresa', 'valor' => 'ObraLink Construcciones S.A. de C.V.', 'tipo_config' => 'nom_empresa'],
+            ['clave_config' => '2', 'descripcion' => 'Nombre corto empresa', 'valor' => 'ObraLink', 'tipo_config' => 'nom_cort_empresa'],
             ['clave_config' => '3', 'descripcion' => 'RFC empresa', 'valor' => 'XAXX010101000', 'tipo_config' => 'rfc_empresa'],
             ['clave_config' => '4', 'descripcion' => 'Dirección Empresa', 'valor' => 'Sector Campestre, Ranchería Gonzalez 3era sección, centro, Tabasco cp 86280', 'tipo_config' => 'direc_empresa'],
             ['clave_config' => '5', 'descripcion' => 'Estado Empresa', 'valor' => 'TABASCO', 'tipo_config' => 'estado_empresa'],
             ['clave_config' => '12', 'descripcion' => 'link del logo de la empresa', 'valor' => '/branding/logo.png', 'tipo_config' => 'link_logo_general'],
-            ['clave_config' => '13', 'descripcion' => 'Correo de la empresa', 'valor' => 'j.antonio@vertab.com.mx', 'tipo_config' => 'correo_empresa'],
+            ['clave_config' => '13', 'descripcion' => 'Correo de la empresa', 'valor' => 'contacto@obralink.demo', 'tipo_config' => 'correo_empresa'],
             ['clave_config' => '14', 'descripcion' => 'Telefono', 'valor' => '(993) 359 0674', 'tipo_config' => 'telefono_empresa'],
         ];
 
@@ -92,6 +92,17 @@ class CatalogDemoSeeder extends Seeder
             );
         }
 
+        Cliente::query()->updateOrCreate(
+            ['name' => 'Constructora Golfo del Sur'],
+            [
+                'contacto' => 'María Elena Ruiz',
+                'correo' => 'compras@golfodelsur.demo',
+                'direccion' => 'Blvd. Adolfo Ruiz Cortines, Villahermosa',
+                'telefono' => '9932001100',
+                'registrado' => now(),
+                'modificado' => now(),
+            ]
+        );
         Cliente::query()->updateOrCreate(
             ['name' => 'KRAP'],
             [
@@ -118,11 +129,13 @@ class CatalogDemoSeeder extends Seeder
         $monedaId = Moneda::query()->where('nomenglatura', 'MXN')->value('id_moneda');
 
         $proveedores = [
+            ['RFC' => 'ADS850101XXX', 'razon_social' => 'ACERO DEL SURESTE S.A. DE C.V.', 'alias' => 'ACERO DEL SURESTE', 'contacto' => 'Luis Méndez', 'correo' => 'ventas@acerosureste.demo', 'telefono' => '9931112233', 'calle' => 'Carretera Federal', 'municipio' => 'CENTRO', 'estado' => 'TABASCO'],
+            ['RFC' => 'MTA900202YYY', 'razon_social' => 'MATERIALES TABASCO S.A. DE C.V.', 'alias' => 'MATERIALES TABASCO', 'contacto' => 'Rosa Jiménez', 'correo' => 'cotizaciones@mattab.demo', 'telefono' => '9934445566', 'calle' => 'Av. Universidad', 'municipio' => 'COMALCALCO', 'estado' => 'TABASCO'],
             ['RFC' => 'BAR800928HX8', 'razon_social' => 'BARMEX S.A DE C.V', 'alias' => 'BARMEX', 'contacto' => 'ALEJANDRO ROSARIO', 'telefono' => '8116609551', 'calle' => 'ANTIGUO CAMINO A MINERA DEL NORTE', 'municipio' => 'SANTA CATARINA', 'estado' => 'NUEVO LEON'],
             ['RFC' => 'DSO210204B48', 'razon_social' => 'DRILLMAT SOLUTIONS S.A DE C.V', 'alias' => 'DRILLMAT', 'contacto' => 'RUBEN REYES RODRIGUEZ', 'telefono' => '9331351448', 'calle' => 'EJIDO MARIN SN', 'municipio' => 'CENTRO', 'estado' => 'TABASCO'],
             ['RFC' => 'EIA151016SS0', 'razon_social' => 'ENERGY INDUSTRY & CHEMICAL SOLUTIONS S.A DE C.V', 'alias' => 'ENERGY INDUSTRY', 'contacto' => 'CESAR SOLER', 'telefono' => '9932293383', 'calle' => 'LANGOSTURA 503', 'municipio' => 'CD MADERO', 'estado' => 'TAMAULIPAS', 'cp' => '89519'],
             ['RFC' => 'USE180810E56', 'razon_social' => 'UG SERVICES ENERGY SOLUTIONS S.A DE C.V', 'alias' => 'UG SERVICES', 'contacto' => 'IVAN ULLOA', 'telefono' => '9933614638', 'calle' => 'CIRCUITO FLORENCIA', 'num_int' => '27', 'num_ext' => '4', 'municipio' => 'NACAJUCA', 'estado' => 'TABASCO'],
-            ['RFC' => 'XAXX010101000', 'razon_social' => 'VERTAB OIL SERVICES S. A. de C.V.', 'alias' => 'VERTAB', 'contacto' => 'JUAN JOSE ANTONIO ZUÑIGA', 'correo' => 'j.antonio@vertab.com.mx', 'telefono' => '(993) 359 0674', 'calle' => 'Cerrada de los tucanes', 'num_ext' => '3', 'colonia' => 'Primero de mayo centro', 'municipio' => 'Comalcalco', 'estado' => 'Tabasco', 'cp' => '86528'],
+            ['RFC' => 'XAXX010101000', 'razon_social' => 'ObraLink Construcciones S.A. de C.V.', 'alias' => 'ObraLink', 'contacto' => 'JUAN JOSE ANTONIO ZUÑIGA', 'correo' => 'contacto@obralink.demo', 'telefono' => '(993) 359 0674', 'calle' => 'Cerrada de los tucanes', 'num_ext' => '3', 'colonia' => 'Primero de mayo centro', 'municipio' => 'Comalcalco', 'estado' => 'Tabasco', 'cp' => '86528'],
         ];
 
         foreach ($proveedores as $prov) {
@@ -194,18 +207,18 @@ class CatalogDemoSeeder extends Seeder
         }
 
         $map = [
-            'ventas@vertab.com' => 'ventas',
-            'compras@vertab.com' => 'compras',
-            'almacen@vertab.com' => 'almacen',
-            'produccion@vertab.com' => 'produccion',
-            'contabilidad@vertab.com' => 'contabilidad',
-            'direccion@vertab.com' => 'direccion_general',
-            'logistica@vertab.com' => 'logistica',
-            'laboratorio@vertab.com' => 'laboratorio',
-            'calidad@vertab.com' => 'calidad',
-            'rh@vertab.com' => 'recursos_humanos',
-            'recepcion@vertab.com' => 'recepcion',
-            'mantenimiento@vertab.com' => 'mantenimiento',
+            'ventas@obralink.demo' => 'ventas',
+            'compras@obralink.demo' => 'compras',
+            'almacen@obralink.demo' => 'almacen',
+            'produccion@obralink.demo' => 'produccion',
+            'contabilidad@obralink.demo' => 'contabilidad',
+            'direccion@obralink.demo' => 'direccion_general',
+            'logistica@obralink.demo' => 'logistica',
+            'laboratorio@obralink.demo' => 'laboratorio',
+            'calidad@obralink.demo' => 'calidad',
+            'rh@obralink.demo' => 'recursos_humanos',
+            'recepcion@obralink.demo' => 'recepcion',
+            'mantenimiento@obralink.demo' => 'mantenimiento',
         ];
 
         foreach ($map as $email => $clave) {

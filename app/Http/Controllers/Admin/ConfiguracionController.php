@@ -11,16 +11,24 @@ use Inertia\Response;
 
 class ConfiguracionController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $configs = Configuracion::query()->orderByDesc('id_configuracion')->paginate(15);
+        $openModal = $request->boolean('create') || $request->filled('edit');
+        $config = null;
+        if ($request->filled('edit')) {
+            $config = Configuracion::query()->findOrFail($request->integer('edit'));
+        }
 
-        return Inertia::render('Admin/Configuracion/Index', compact('configs'));
+        return Inertia::render('Admin/Configuracion/Index', [
+            'configs' => Configuracion::query()->orderByDesc('id_configuracion')->paginate(15),
+            'openModal' => $openModal,
+            'config' => $config,
+        ]);
     }
 
-    public function create(): Response
+    public function create(): RedirectResponse
     {
-        return Inertia::render('Admin/Configuracion/Form', ['config' => null]);
+        return redirect()->route('admin.configuracion.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -39,9 +47,9 @@ class ConfiguracionController extends Controller
         return redirect()->route('admin.configuracion.index')->with('success', 'Configuración creada.');
     }
 
-    public function edit(Configuracion $configuracion): Response
+    public function edit(Configuracion $configuracion): RedirectResponse
     {
-        return Inertia::render('Admin/Configuracion/Form', ['config' => $configuracion]);
+        return redirect()->route('admin.configuracion.index', ['edit' => $configuracion->id_configuracion]);
     }
 
     public function update(Request $request, Configuracion $configuracion): RedirectResponse

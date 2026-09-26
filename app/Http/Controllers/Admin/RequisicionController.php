@@ -30,14 +30,26 @@ class RequisicionController extends Controller
 
         $requisiciones = $query->orderByDesc('id_requisicion')->paginate(15)->withQueryString();
 
-        return Inertia::render('Admin/Requisiciones/Index', compact('requisiciones'));
+        $editingRequisicion = null;
+        if ($request->filled('edit')) {
+            $editingRequisicion = Requisicion::query()->with('detalles')->findOrFail($request->integer('edit'));
+            $this->authorize('update', $editingRequisicion);
+        } elseif ($request->boolean('create')) {
+            $this->authorize('create', Requisicion::class);
+        }
+
+        return Inertia::render('Admin/Requisiciones/Index', [
+            'requisiciones' => $requisiciones,
+            'openModal' => $request->boolean('create') || (bool) $editingRequisicion,
+            ...$this->formData($editingRequisicion),
+        ]);
     }
 
-    public function create(): Response
+    public function create(): RedirectResponse
     {
         $this->authorize('create', Requisicion::class);
 
-        return Inertia::render('Admin/Requisiciones/Form', $this->formData(null));
+        return redirect()->route('admin.requisiciones.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -74,12 +86,11 @@ class RequisicionController extends Controller
         ]);
     }
 
-    public function edit(Requisicion $requisicion): Response
+    public function edit(Requisicion $requisicion): RedirectResponse
     {
         $this->authorize('update', $requisicion);
-        $requisicion->load('detalles');
 
-        return Inertia::render('Admin/Requisiciones/Form', $this->formData($requisicion));
+        return redirect()->route('admin.requisiciones.index', ['edit' => $requisicion->id_requisicion]);
     }
 
     public function update(Request $request, Requisicion $requisicion): RedirectResponse
@@ -149,6 +160,7 @@ class RequisicionController extends Controller
             'requisicion' => $requisicion,
             'departamentos' => Departamento::query()->where('status', 1)->orderBy('departamento')->get(),
             'centros' => CentroCosto::query()->where('status', 1)->orderBy('descripcion')->get(),
+            'proyectos' => \App\Models\Proyecto::query()->where('status', 1)->orderBy('nombre')->get(['id_proyecto', 'nombre', 'clave']),
             'productos' => Producto::query()->where('status', 1)->orderBy('nombre')->get(['id_producto', 'nombre', 'id_unidad']),
             'unidades' => Unidad::query()->where('status', 1)->orderBy('unidad')->get(),
         ];
@@ -159,6 +171,7 @@ class RequisicionController extends Controller
         return $request->validate([
             'fecha' => 'required|date',
             'id_cc' => 'nullable|integer',
+            'id_proyecto' => 'nullable|integer',
             'id_departamento' => 'required|integer',
             'comentarios' => 'nullable|string|max:400',
             'urgencia' => 'nullable|string|max:100',

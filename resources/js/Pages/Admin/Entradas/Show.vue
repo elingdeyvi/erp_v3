@@ -1,14 +1,27 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import ConfirmModal from '@/Components/ConfirmModal.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
+import { ref } from 'vue';
+
 const props = defineProps({
     entrada: { type: Object, required: true },
     canManage: { type: Boolean, default: false },
 });
-const destroy = () => {
-    if (confirm('¿Eliminar entrada y revertir stock?')) {
-        router.delete(route('admin.entradas.destroy', props.entrada.id_entrada));
-    }
+
+const showConfirm = ref(false);
+const deleting = ref(false);
+
+const askDelete = () => { showConfirm.value = true; };
+const confirmDelete = () => {
+    deleting.value = true;
+    router.delete(route('admin.entradas.destroy', props.entrada.id_entrada), {
+        preserveScroll: true,
+        onFinish: () => {
+            deleting.value = false;
+            showConfirm.value = false;
+        },
+    });
 };
 </script>
 <template>
@@ -16,7 +29,7 @@ const destroy = () => {
     <AuthenticatedLayout>
         <template #header><h3 class="mb-0">Entrada #{{ entrada.id_entrada }}</h3></template>
         <div class="mb-3 d-flex gap-2">
-            <button v-if="canManage" class="btn btn-danger btn-sm" @click="destroy">Eliminar</button>
+            <button v-if="canManage" type="button" class="btn btn-danger btn-sm" @click="askDelete">Eliminar</button>
             <Link :href="route('admin.entradas.index')" class="btn btn-secondary btn-sm">Volver</Link>
         </div>
         <div class="card card-body mb-3 row">
@@ -42,5 +55,14 @@ const destroy = () => {
                 </tbody>
             </table>
         </div>
+
+        <ConfirmModal
+            v-model:show="showConfirm"
+            title="Eliminar entrada"
+            message="¿Eliminar entrada y revertir stock?"
+            confirm-text="Eliminar"
+            :processing="deleting"
+            @confirm="confirmDelete"
+        />
     </AuthenticatedLayout>
 </template>

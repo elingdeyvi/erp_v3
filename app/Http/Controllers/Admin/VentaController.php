@@ -27,14 +27,26 @@ class VentaController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return Inertia::render('Admin/Ventas/Index', compact('ventas'));
+        $editingVenta = null;
+        if ($request->filled('edit')) {
+            $editingVenta = Venta::query()->with('detalles')->findOrFail($request->integer('edit'));
+            $this->authorize('update', $editingVenta);
+        } elseif ($request->boolean('create')) {
+            $this->authorize('create', Venta::class);
+        }
+
+        return Inertia::render('Admin/Ventas/Index', [
+            'ventas' => $ventas,
+            'openModal' => $request->boolean('create') || (bool) $editingVenta,
+            ...$this->formData($editingVenta),
+        ]);
     }
 
-    public function create(): Response
+    public function create(): RedirectResponse
     {
         $this->authorize('create', Venta::class);
 
-        return Inertia::render('Admin/Ventas/Form', $this->formData(null));
+        return redirect()->route('admin.ventas.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -73,12 +85,11 @@ class VentaController extends Controller
         ]);
     }
 
-    public function edit(Venta $venta): Response
+    public function edit(Venta $venta): RedirectResponse
     {
         $this->authorize('update', $venta);
-        $venta->load('detalles');
 
-        return Inertia::render('Admin/Ventas/Form', $this->formData($venta));
+        return redirect()->route('admin.ventas.index', ['edit' => $venta->id]);
     }
 
     public function update(Request $request, Venta $venta): RedirectResponse
@@ -162,6 +173,7 @@ class VentaController extends Controller
         return [
             'venta' => $venta,
             'clientes' => Cliente::query()->orderBy('name')->get(['id_cliente', 'name']),
+            'proyectos' => \App\Models\Proyecto::query()->where('status', 1)->orderBy('nombre')->get(['id_proyecto', 'nombre', 'clave']),
             'productos' => Producto::query()->where('status', 1)->orderBy('nombre')->get(['id_producto', 'clv_producto', 'nombre', 'id_unidad']),
             'unidades' => Unidad::query()->where('status', 1)->orderBy('unidad')->get(['id_unidad', 'unidad']),
         ];
@@ -173,6 +185,7 @@ class VentaController extends Controller
             'fecha' => 'required|date',
             'descripcion' => 'nullable|string',
             'id_cliente' => 'required|integer',
+            'id_proyecto' => 'nullable|integer',
             'observaciones' => 'nullable|string|max:500',
             'oc' => 'nullable|string|max:100',
             'folio' => 'nullable|string|max:500',

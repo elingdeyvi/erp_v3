@@ -11,16 +11,24 @@ use Inertia\Response;
 
 class MonedaController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $monedas = Moneda::query()->orderByDesc('id_moneda')->paginate(15);
+        $openModal = $request->boolean('create') || $request->filled('edit');
+        $moneda = null;
+        if ($request->filled('edit')) {
+            $moneda = Moneda::query()->findOrFail($request->integer('edit'));
+        }
 
-        return Inertia::render('Admin/Monedas/Index', compact('monedas'));
+        return Inertia::render('Admin/Monedas/Index', [
+            'monedas' => Moneda::query()->orderByDesc('id_moneda')->paginate(15),
+            'openModal' => $openModal,
+            'moneda' => $moneda,
+        ]);
     }
 
-    public function create(): Response
+    public function create(): RedirectResponse
     {
-        return Inertia::render('Admin/Monedas/Form', ['moneda' => null]);
+        return redirect()->route('admin.monedas.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -36,9 +44,9 @@ class MonedaController extends Controller
         return redirect()->route('admin.monedas.index')->with('success', 'Moneda creada.');
     }
 
-    public function edit(Moneda $moneda): Response
+    public function edit(Moneda $moneda): RedirectResponse
     {
-        return Inertia::render('Admin/Monedas/Form', compact('moneda'));
+        return redirect()->route('admin.monedas.index', ['edit' => $moneda->id_moneda]);
     }
 
     public function update(Request $request, Moneda $moneda): RedirectResponse

@@ -1,4 +1,4 @@
-# Migración Yii2 → Laravel 12 (VERTAB ERP)
+# Migración Yii2 → Laravel 12 (ObraLink ERP)
 
 ## Contexto
 
@@ -16,7 +16,9 @@ El ERP productivo vive en Yii2 (`erp_v2`). Esta base (`erp-v3`) es la **Fase 1**
 | Inventario listado + edición cantidad/ubicación | OK |
 | Entradas / Salidas create + show + destroy con stock | OK |
 | Policies servidor (no solo ocultar botones en JS) | OK |
-| MySQL (`vertab` :3307) en `.env` | OK |
+| Hub visual cadena de suministro (Dashboard 7 etapas) | OK |
+| CRUD Usuarios + asignación roles Spatie (`admin.users`) | OK |
+| MySQL (`ObraLink`; XAMPP `3306` / legado Yii2 `3307`) en `.env` | OK |
 
 ## Nota crítica: JS vs servidor
 

@@ -43,7 +43,7 @@ const submit = () => {
                     v-model="form.email"
                     type="email"
                     class="form-control"
-                    placeholder="Email"
+                    placeholder="Correo electrónico"
                     required
                     autocomplete="username"
                 />

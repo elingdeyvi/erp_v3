@@ -35,14 +35,26 @@ class OrdenCompraController extends Controller
 
         $ordenes = $query->orderByDesc('id_orden_compra')->paginate(15)->withQueryString();
 
-        return Inertia::render('Admin/OrdenesCompra/Index', compact('ordenes'));
+        $editingOrden = null;
+        if ($request->filled('edit')) {
+            $editingOrden = OrdenCompra::query()->with('detalles')->findOrFail($request->integer('edit'));
+            $this->authorize('update', $editingOrden);
+        } elseif ($request->boolean('create')) {
+            $this->authorize('create', OrdenCompra::class);
+        }
+
+        return Inertia::render('Admin/OrdenesCompra/Index', [
+            'ordenes' => $ordenes,
+            'openModal' => $request->boolean('create') || (bool) $editingOrden,
+            ...$this->formData($editingOrden),
+        ]);
     }
 
-    public function create(): Response
+    public function create(): RedirectResponse
     {
         $this->authorize('create', OrdenCompra::class);
 
-        return Inertia::render('Admin/OrdenesCompra/Form', $this->formData(null));
+        return redirect()->route('admin.ordenes-compras.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -70,7 +82,7 @@ class OrdenCompraController extends Controller
     {
         $orden = $ordenCompra;
         $this->authorize('view', $orden);
-        $orden->load(['proveedor', 'departamento', 'detalles', 'ivaRel', 'moneda']);
+        $orden->load(['proveedor', 'departamento', 'detalles', 'ivaRel', 'moneda', 'pagos', 'proyecto', 'cotizacion']);
 
         return Inertia::render('Admin/OrdenesCompra/Show', [
             'orden' => $orden,
@@ -80,16 +92,16 @@ class OrdenCompraController extends Controller
             'canFirmarSolicita' => request()->user()->can('firmarSolicita', $orden),
             'canFirmarAutoriza' => request()->user()->can('firmarAutoriza', $orden),
             'canFirmarGeneral' => request()->user()->can('firmarGeneral', $orden),
+            'canPagar' => request()->user()->can('ordenes_compras.manage') || request()->user()->can('pagos.manage'),
         ]);
     }
 
-    public function edit(OrdenCompra $ordenCompra): Response
+    public function edit(OrdenCompra $ordenCompra): RedirectResponse
     {
         $orden = $ordenCompra;
         $this->authorize('update', $orden);
-        $orden->load('detalles');
 
-        return Inertia::render('Admin/OrdenesCompra/Form', $this->formData($orden));
+        return redirect()->route('admin.ordenes-compras.index', ['edit' => $orden->id_orden_compra]);
     }
 
     public function update(Request $request, OrdenCompra $ordenCompra): RedirectResponse
@@ -187,6 +199,40 @@ class OrdenCompraController extends Controller
         return back()->with('success', 'Firma general registrada.');
     }
 
+    public function registrarPago(Request $request, OrdenCompra $ordenCompra): RedirectResponse
+    {
+        abort_unless(
+            $request->user()->can('ordenes_compras.manage') || $request->user()->can('pagos.manage'),
+            403
+        );
+
+        $data = $request->validate([
+            'fecha' => 'required|date',
+            'monto' => 'required|numeric|min:0.01',
+            'forma_pago' => 'nullable|string|max:100',
+            'referencia' => 'nullable|string|max:200',
+            'observacion' => 'nullable|string|max:400',
+            'status' => 'nullable|integer|in:1,2',
+        ]);
+
+        \App\Models\OrdenCompraPago::create([
+            ...$data,
+            'id_orden_compra' => $ordenCompra->id_orden_compra,
+            'id_usuario' => $request->user()->id,
+            'status' => $data['status'] ?? 2,
+        ]);
+
+        $pagado = (float) $ordenCompra->pagos()->where('status', 2)->sum('monto');
+        $total = (float) $ordenCompra->total;
+        $estado = $pagado <= 0 ? 'pendiente' : ($pagado + 0.01 >= $total ? 'pagado' : 'parcial');
+        $ordenCompra->update([
+            'monto_pagado' => $pagado,
+            'estado_pago' => $estado,
+        ]);
+
+        return back()->with('success', 'Pago registrado.');
+    }
+
     private function firmaMarker(Request $request): string
     {
         return 'firma_'.$request->user()->id.'_'.now()->format('YmdHis').'.png';
@@ -225,6 +271,7 @@ class OrdenCompraController extends Controller
             'proveedores' => Proveedor::query()->where('status', 1)->orderBy('razon_social')->get(),
             'departamentos' => Departamento::query()->where('status', 1)->orderBy('departamento')->get(),
             'centros' => CentroCosto::query()->where('status', 1)->get(),
+            'proyectos' => \App\Models\Proyecto::query()->where('status', 1)->orderBy('nombre')->get(['id_proyecto', 'nombre', 'clave']),
             'ivas' => Iva::query()->where('status', 1)->get(),
             'monedas' => Moneda::query()->where('status', 1)->get(),
             'productos' => Producto::query()->where('status', 1)->orderBy('nombre')->get(),
@@ -239,6 +286,7 @@ class OrdenCompraController extends Controller
             'id_proveedor' => 'required|integer',
             'id_departamento' => 'required|integer',
             'id_cc' => 'nullable|integer',
+            'id_proyecto' => 'nullable|integer',
             'id_iva' => 'nullable|integer',
             'id_moneda' => 'nullable|integer',
             'tipo_pago' => 'nullable|string|max:100',

@@ -3,8 +3,10 @@
 use App\Http\Controllers\Admin\CentroCostoController;
 use App\Http\Controllers\Admin\ClienteController;
 use App\Http\Controllers\Admin\ConfiguracionController;
+use App\Http\Controllers\Admin\CotizacionController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DepartamentoController;
+use App\Http\Controllers\Admin\EmpresaController;
 use App\Http\Controllers\Admin\EntradaController;
 use App\Http\Controllers\Admin\InventarioController;
 use App\Http\Controllers\Admin\IvaController;
@@ -12,9 +14,11 @@ use App\Http\Controllers\Admin\MonedaController;
 use App\Http\Controllers\Admin\OrdenCompraController;
 use App\Http\Controllers\Admin\ProductoController;
 use App\Http\Controllers\Admin\ProveedorController;
+use App\Http\Controllers\Admin\ProyectoController;
 use App\Http\Controllers\Admin\RequisicionController;
 use App\Http\Controllers\Admin\SalidaController;
 use App\Http\Controllers\Admin\UnidadController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VentaController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -102,14 +106,30 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->names('admin.requisiciones');
     });
 
-    Route::middleware('permission:ordenes_compras.view|ordenes_compras.manage')->group(function () {
+    Route::middleware('permission:ordenes_compras.view|ordenes_compras.manage|pagos.manage')->group(function () {
         Route::post('admin/ordenes-compras/{ordenCompra}/cancelar', [OrdenCompraController::class, 'cancelar'])->name('admin.ordenes-compras.cancelar');
         Route::post('admin/ordenes-compras/{ordenCompra}/firmar-solicita', [OrdenCompraController::class, 'firmarSolicita'])->name('admin.ordenes-compras.firmar-solicita');
         Route::post('admin/ordenes-compras/{ordenCompra}/firmar-autoriza', [OrdenCompraController::class, 'firmarAutoriza'])->name('admin.ordenes-compras.firmar-autoriza');
         Route::post('admin/ordenes-compras/{ordenCompra}/firmar-general', [OrdenCompraController::class, 'firmarGeneral'])->name('admin.ordenes-compras.firmar-general');
+        Route::post('admin/ordenes-compras/{ordenCompra}/pagos', [OrdenCompraController::class, 'registrarPago'])->name('admin.ordenes-compras.pagos');
         Route::resource('admin/ordenes-compras', OrdenCompraController::class)
             ->parameters(['ordenes-compras' => 'ordenCompra'])
             ->names('admin.ordenes-compras');
+    });
+
+    Route::middleware('permission:cotizaciones.view|cotizaciones.manage')->group(function () {
+        Route::post('admin/cotizaciones/{cotizacion}/seleccionar', [CotizacionController::class, 'seleccionar'])->name('admin.cotizaciones.seleccionar');
+        Route::resource('admin/cotizaciones', CotizacionController::class)
+            ->parameters(['cotizaciones' => 'cotizacion'])
+            ->except(['show'])
+            ->names('admin.cotizaciones');
+    });
+
+    Route::middleware('permission:proyectos.view|proyectos.manage')->group(function () {
+        Route::resource('admin/proyectos', ProyectoController::class)
+            ->parameters(['proyectos' => 'proyecto'])
+            ->except(['show'])
+            ->names('admin.proyectos');
     });
 
     Route::middleware('permission:inventario.view|inventario.manage')->group(function () {
@@ -133,6 +153,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('admin/salidas/{salida}', [SalidaController::class, 'show'])->name('admin.salidas.show');
         Route::delete('admin/salidas/{salida}', [SalidaController::class, 'destroy'])->name('admin.salidas.destroy');
     });
+
+    Route::middleware('permission:admin.users')->group(function () {
+        Route::resource('admin/usuarios', UserController::class)
+            ->parameters(['usuarios' => 'usuario'])
+            ->except(['show'])
+            ->names('admin.usuarios');
+    });
+
+    Route::get('admin/empresa', [EmpresaController::class, 'edit'])->name('admin.empresa.edit');
+    Route::put('admin/empresa', [EmpresaController::class, 'update'])->name('admin.empresa.update');
+    Route::post('admin/empresa/storage-link', [EmpresaController::class, 'enableStorage'])->name('admin.empresa.storage-link');
+    Route::post('admin/empresa/logo', [EmpresaController::class, 'uploadLogo'])->name('admin.empresa.logo');
+    Route::delete('admin/empresa/logo', [EmpresaController::class, 'deleteLogo'])->name('admin.empresa.logo.destroy');
+    Route::post('admin/empresa/favicon', [EmpresaController::class, 'uploadFavicon'])->name('admin.empresa.favicon');
+    Route::delete('admin/empresa/favicon', [EmpresaController::class, 'deleteFavicon'])->name('admin.empresa.favicon.destroy');
 });
 
 Route::middleware('auth')->group(function () {

@@ -9,7 +9,7 @@ defineProps({
 });
 
 const form = useForm({
-    email: 'admin@vertab.com',
+    email: 'admin@obralink.demo',
     password: 'password',
     remember: true,
 });
@@ -35,7 +35,7 @@ const submit = () => {
                     v-model="form.email"
                     type="email"
                     class="form-control"
-                    placeholder="Email"
+                    placeholder="Correo electrónico"
                     required
                     autofocus
                     autocomplete="username"
@@ -92,7 +92,7 @@ const submit = () => {
 
         <hr />
         <p class="mb-0 text-muted small text-center">
-            Demo: <strong>admin@admin.com</strong> / <strong>password</strong>
+            Demo: <strong>admin@obralink.demo</strong> / <strong>password</strong>
         </p>
     </GuestLayout>
 </template>

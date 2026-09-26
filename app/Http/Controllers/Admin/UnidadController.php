@@ -11,16 +11,24 @@ use Inertia\Response;
 
 class UnidadController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $openModal = $request->boolean('create') || $request->filled('edit');
+        $unidad = null;
+        if ($request->filled('edit')) {
+            $unidad = Unidad::query()->findOrFail($request->integer('edit'));
+        }
+
         return Inertia::render('Admin/Unidades/Index', [
             'unidades' => Unidad::query()->orderBy('unidad')->paginate(20),
+            'openModal' => $openModal,
+            'unidad' => $unidad,
         ]);
     }
 
-    public function create(): Response
+    public function create(): RedirectResponse
     {
-        return Inertia::render('Admin/Unidades/Form', ['unidad' => null]);
+        return redirect()->route('admin.unidades.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -34,9 +42,9 @@ class UnidadController extends Controller
         return redirect()->route('admin.unidades.index')->with('success', 'Unidad creada.');
     }
 
-    public function edit(Unidad $unidad): Response
+    public function edit(Unidad $unidad): RedirectResponse
     {
-        return Inertia::render('Admin/Unidades/Form', compact('unidad'));
+        return redirect()->route('admin.unidades.index', ['edit' => $unidad->id_unidad]);
     }
 
     public function update(Request $request, Unidad $unidad): RedirectResponse

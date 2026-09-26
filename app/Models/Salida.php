@@ -21,6 +21,7 @@ class Salida extends Model
         'transporta',
         'recibe',
         'id_usuario',
+        'id_proyecto',
         'observacion',
         'status',
     ];
@@ -28,6 +29,11 @@ class Salida extends Model
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_usuario');
+    }
+
+    public function proyecto(): BelongsTo
+    {
+        return $this->belongsTo(Proyecto::class, 'id_proyecto', 'id_proyecto');
     }
 
     public function detalles(): HasMany

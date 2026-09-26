@@ -11,16 +11,24 @@ use Inertia\Response;
 
 class DepartamentoController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $openModal = $request->boolean('create') || $request->filled('edit');
+        $departamento = null;
+        if ($request->filled('edit')) {
+            $departamento = Departamento::query()->findOrFail($request->integer('edit'));
+        }
+
         return Inertia::render('Admin/Departamentos/Index', [
             'departamentos' => Departamento::query()->orderBy('departamento')->paginate(20),
+            'openModal' => $openModal,
+            'departamento' => $departamento,
         ]);
     }
 
-    public function create(): Response
+    public function create(): RedirectResponse
     {
-        return Inertia::render('Admin/Departamentos/Form', ['departamento' => null]);
+        return redirect()->route('admin.departamentos.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -36,9 +44,9 @@ class DepartamentoController extends Controller
         return redirect()->route('admin.departamentos.index')->with('success', 'Departamento creado.');
     }
 
-    public function edit(Departamento $departamento): Response
+    public function edit(Departamento $departamento): RedirectResponse
     {
-        return Inertia::render('Admin/Departamentos/Form', compact('departamento'));
+        return redirect()->route('admin.departamentos.index', ['edit' => $departamento->id_departamento]);
     }
 
     public function update(Request $request, Departamento $departamento): RedirectResponse

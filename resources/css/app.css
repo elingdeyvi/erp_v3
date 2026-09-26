@@ -2,6 +2,143 @@
 @import 'admin-lte/dist/css/adminlte.min.css';
 @import '@fortawesome/fontawesome-free/css/all.min.css';
 
+/* Tema dinámico (color primario) */
+:root {
+    --app-primary: #0d9488;
+    --app-primary-rgb: 13, 148, 136;
+    --app-primary-hover: #0f766e;
+    --app-primary-active: #115e59;
+    --app-primary-subtle: #ccfbf1;
+    --app-primary-border-subtle: #5eead4;
+    --app-primary-text-emphasis: #134e4a;
+    --app-on-primary: #ffffff;
+    --app-secondary: #1e293b;
+    --app-sidebar-bg: #1e293b;
+    --app-sidebar-hover: #334155;
+}
+
+.app-sidebar {
+    background-color: var(--app-sidebar-bg) !important;
+}
+
+.app-sidebar .sidebar-menu .nav-link:hover,
+.app-sidebar .sidebar-menu .nav-link.active {
+    background-color: var(--app-sidebar-hover);
+}
+
+.btn-primary {
+    --bs-btn-color: var(--app-on-primary);
+    --bs-btn-bg: var(--app-primary);
+    --bs-btn-border-color: var(--app-primary);
+    --bs-btn-hover-color: var(--app-on-primary);
+    --bs-btn-hover-bg: var(--app-primary-hover);
+    --bs-btn-hover-border-color: var(--app-primary-hover);
+    --bs-btn-focus-shadow-rgb: var(--app-primary-rgb);
+    --bs-btn-active-color: var(--app-on-primary);
+    --bs-btn-active-bg: var(--app-primary-active);
+    --bs-btn-active-border-color: var(--app-primary-active);
+    --bs-btn-disabled-color: var(--app-on-primary);
+    --bs-btn-disabled-bg: var(--app-primary);
+    --bs-btn-disabled-border-color: var(--app-primary);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--app-primary);
+    --bs-btn-border-color: var(--app-primary);
+    --bs-btn-hover-color: var(--app-on-primary);
+    --bs-btn-hover-bg: var(--app-primary);
+    --bs-btn-hover-border-color: var(--app-primary);
+    --bs-btn-focus-shadow-rgb: var(--app-primary-rgb);
+    --bs-btn-active-color: var(--app-on-primary);
+    --bs-btn-active-bg: var(--app-primary);
+    --bs-btn-active-border-color: var(--app-primary);
+    --bs-btn-disabled-color: var(--app-primary);
+    --bs-btn-disabled-border-color: var(--app-primary);
+}
+
+.bg-primary,
+.text-bg-primary {
+    background-color: var(--app-primary) !important;
+    color: var(--app-on-primary) !important;
+}
+
+.text-primary {
+    color: var(--app-primary) !important;
+}
+
+.border-primary {
+    border-color: var(--app-primary) !important;
+}
+
+.form-check-input:checked {
+    background-color: var(--app-primary);
+    border-color: var(--app-primary);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--app-primary);
+    box-shadow: 0 0 0 0.25rem rgba(var(--app-primary-rgb), 0.25);
+}
+
+.page-link {
+    color: var(--app-primary);
+}
+
+.page-item.active .page-link {
+    background-color: var(--app-primary);
+    border-color: var(--app-primary);
+    color: var(--app-on-primary);
+}
+
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+    background-color: var(--app-primary);
+}
+
+.sidebar-menu .nav-link.active {
+    color: var(--app-primary);
+}
+
+.theme-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.theme-swatch {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+    padding: 0;
+    cursor: pointer;
+}
+
+.theme-swatch.active {
+    border-color: #212529;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--app-primary);
+}
+
+.theme-swatch-current {
+    display: inline-block;
+    vertical-align: -0.35em;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.theme-dropdown {
+    min-width: 16rem;
+}
+
+.form-control-color {
+    max-width: 3rem;
+    padding: 0.25rem;
+}
+
 /* Utilidades ligeras para formularios Breeze que aún usan clases utilitarias */
 .block { display: block; }
 .w-full { width: 100%; }
@@ -26,15 +163,29 @@ body {
 }
 
 .app-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.04em;
+}
+
+.app-brand-text .brand-name {
+    font-size: 1.05rem;
+}
+
+.app-brand-text .brand-sub {
+    font-size: 0.7rem;
+    font-weight: 600;
+    opacity: 0.75;
+    letter-spacing: 0.16em;
 }
 
 .brand-logo {
-    height: 36px;
-    width: auto;
-    max-width: 120px;
+    height: 40px;
+    width: 40px;
     object-fit: contain;
+    border-radius: 8px;
 }
 
 .app-logo {
@@ -45,10 +196,10 @@ body {
 .auth-logo {
     display: block;
     margin: 0 auto 0.75rem;
-    max-width: 220px;
+    max-width: 320px;
     width: 100%;
     height: auto;
-    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));
+    border-radius: 12px;
 }
 
 .small-box .icon > i {
@@ -66,8 +217,8 @@ body {
     align-items: center;
     justify-content: center;
     background:
-        radial-gradient(circle at 20% 20%, rgba(102, 153, 161, 0.25), transparent 40%),
-        radial-gradient(circle at 80% 0%, rgba(128, 135, 232, 0.2), transparent 35%),
+        radial-gradient(circle at 20% 20%, rgba(13, 148, 136, 0.22), transparent 42%),
+        radial-gradient(circle at 80% 0%, rgba(212, 160, 23, 0.14), transparent 38%),
         linear-gradient(145deg, #1a2744 0%, #30426b 48%, #1e293b 100%);
 }
 
@@ -83,10 +234,12 @@ body {
     margin-bottom: 1.25rem;
 }
 
+.auth-brand .auth-title,
 .auth-brand h1 {
-    font-size: 2rem;
+    font-size: 1.75rem;
     font-weight: 700;
-    margin: 0;
+    margin: 0.35rem 0 0;
+    letter-spacing: 0.06em;
 }
 
 .auth-brand p {
@@ -97,4 +250,262 @@ body {
 
 .table-actions .btn {
     padding: 0.15rem 0.45rem;
+}
+
+/* Treeview 2 niveles */
+.sidebar-menu .nav-treeview {
+    display: none;
+    list-style: none;
+    padding-left: 0;
+}
+
+.sidebar-menu .nav-item.menu-open > .nav-treeview {
+    display: block;
+}
+
+.sidebar-menu .nav-arrow {
+    transition: transform 0.2s ease;
+}
+
+.sidebar-menu .nav-item.menu-open > .nav-link .nav-arrow {
+    transform: rotate(90deg);
+}
+
+.sidebar-menu .nav-treeview .nav-link {
+    padding-left: 2rem;
+}
+
+.sidebar-menu .nav-subheader {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.65;
+    padding: 0.65rem 1rem 0.25rem 2rem !important;
+    margin: 0;
+}
+
+.sidebar-menu .nav-treeview .nav-icon {
+    font-size: 0.85rem;
+    width: 1.35rem;
+    text-align: center;
+}
+
+.module-tabs {
+    border-bottom-color: rgba(var(--app-primary-rgb), 0.25);
+}
+
+.module-tabs .nav-link {
+    color: inherit;
+    opacity: 0.75;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    padding: 0.6rem 0.9rem;
+}
+
+.module-tabs .nav-link:hover {
+    opacity: 1;
+    border-color: transparent;
+}
+
+.module-tabs .nav-link.active {
+    color: var(--app-primary);
+    opacity: 1;
+    background: transparent;
+    border-bottom-color: var(--app-primary);
+    font-weight: 600;
+}
+
+/* Overlay menú móvil (< lg) */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1035;
+    background: rgba(15, 23, 42, 0.45);
+}
+
+@media (max-width: 991.98px) {
+    body.sidebar-open .sidebar-overlay {
+        display: block;
+    }
+
+    body.sidebar-open {
+        overflow: hidden;
+    }
+
+    .module-tabs {
+        margin-left: -0.25rem;
+        margin-right: -0.25rem;
+        padding-bottom: 0.15rem;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .module-tabs .nav-link {
+        padding: 0.55rem 0.75rem;
+        font-size: 0.9rem;
+    }
+}
+
+.modal-body .form-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    margin-top: 1rem;
+}
+
+/* Hub cadena de suministro */
+.chain-intro {
+    border-left: 4px solid var(--app-primary);
+}
+
+.chain-pipeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.85rem;
+}
+
+.chain-stage {
+    text-align: left;
+    background: var(--bs-body-bg, #fff);
+    border: 1px solid var(--bs-border-color, #e2e8f0);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.chain-stage.clickable {
+    cursor: pointer;
+}
+
+.chain-stage.clickable:hover,
+.chain-stage.clickable:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--app-primary-border-subtle);
+    box-shadow: 0 8px 20px rgba(var(--app-primary-rgb), 0.12);
+    outline: none;
+}
+
+.chain-stage.is-proximamente {
+    opacity: 0.72;
+    background: var(--bs-tertiary-bg, #f8fafc);
+}
+
+.chain-stage-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.65rem;
+}
+
+.chain-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    background: var(--app-primary-subtle);
+    color: var(--app-primary-text-emphasis);
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.chain-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.2rem 0.45rem;
+    border-radius: 999px;
+}
+
+.badge-activo {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.badge-parcial {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.badge-proximamente {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.chain-icon {
+    font-size: 1.35rem;
+    color: var(--app-primary);
+    margin-bottom: 0.35rem;
+}
+
+.chain-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    margin: 0 0 0.25rem;
+}
+
+.chain-desc {
+    font-size: 0.8rem;
+    color: var(--bs-secondary-color, #64748b);
+    margin: 0 0 0.75rem;
+    line-height: 1.35;
+    min-height: 2.2em;
+}
+
+.chain-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+}
+
+.chain-metric {
+    flex: 1 1 40%;
+    background: var(--app-primary-subtle);
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.55rem;
+}
+
+.chain-metric strong {
+    display: block;
+    font-size: 1.05rem;
+    color: var(--app-primary-text-emphasis);
+    line-height: 1.2;
+}
+
+.chain-metric span {
+    font-size: 0.7rem;
+    color: var(--bs-secondary-color, #64748b);
+}
+
+.chain-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.chain-link {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--app-primary);
+    text-decoration: none;
+    padding: 0.2rem 0.45rem;
+    border-radius: 0.35rem;
+    background: transparent;
+    border: 1px solid var(--app-primary-border-subtle);
+}
+
+.chain-link:hover {
+    background: var(--app-primary);
+    color: var(--app-on-primary);
+    border-color: var(--app-primary);
+}
+
+.chain-inverse {
+    border-style: dashed;
+    opacity: 0.85;
 }

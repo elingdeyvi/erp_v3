@@ -11,16 +11,24 @@ use Inertia\Response;
 
 class IvaController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $ivas = Iva::query()->orderByDesc('id_iva')->paginate(15);
+        $openModal = $request->boolean('create') || $request->filled('edit');
+        $iva = null;
+        if ($request->filled('edit')) {
+            $iva = Iva::query()->findOrFail($request->integer('edit'));
+        }
 
-        return Inertia::render('Admin/Ivas/Index', compact('ivas'));
+        return Inertia::render('Admin/Ivas/Index', [
+            'ivas' => Iva::query()->orderByDesc('id_iva')->paginate(15),
+            'openModal' => $openModal,
+            'iva' => $iva,
+        ]);
     }
 
-    public function create(): Response
+    public function create(): RedirectResponse
     {
-        return Inertia::render('Admin/Ivas/Form', ['iva' => null]);
+        return redirect()->route('admin.ivas.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -35,9 +43,9 @@ class IvaController extends Controller
         return redirect()->route('admin.ivas.index')->with('success', 'IVA creado.');
     }
 
-    public function edit(Iva $iva): Response
+    public function edit(Iva $iva): RedirectResponse
     {
-        return Inertia::render('Admin/Ivas/Form', compact('iva'));
+        return redirect()->route('admin.ivas.index', ['edit' => $iva->id_iva]);
     }
 
     public function update(Request $request, Iva $iva): RedirectResponse

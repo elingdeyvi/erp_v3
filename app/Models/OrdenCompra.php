@@ -17,6 +17,7 @@ class OrdenCompra extends Model
 
     protected $fillable = [
         'id_requisicion',
+        'id_cotizacion',
         'tipo_oc',
         'fecha',
         'id_proveedor',
@@ -24,12 +25,15 @@ class OrdenCompra extends Model
         'id_iva',
         'iva',
         'total',
+        'monto_pagado',
+        'estado_pago',
         'tipo_pago',
         'tiempo_entrega',
         'descuento',
         'iva_retenido',
         'id_departamento',
         'id_cc',
+        'id_proyecto',
         'observacion',
         'autorizacion',
         'id_usuario',
@@ -77,6 +81,21 @@ class OrdenCompra extends Model
     public function centroCosto(): BelongsTo
     {
         return $this->belongsTo(CentroCosto::class, 'id_cc', 'id_cc');
+    }
+
+    public function proyecto(): BelongsTo
+    {
+        return $this->belongsTo(Proyecto::class, 'id_proyecto', 'id_proyecto');
+    }
+
+    public function cotizacion(): BelongsTo
+    {
+        return $this->belongsTo(Cotizacion::class, 'id_cotizacion', 'id_cotizacion');
+    }
+
+    public function pagos(): HasMany
+    {
+        return $this->hasMany(OrdenCompraPago::class, 'id_orden_compra', 'id_orden_compra');
     }
 
     public function usuario(): BelongsTo

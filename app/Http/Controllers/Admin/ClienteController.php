@@ -13,18 +13,28 @@ class ClienteController extends Controller
 {
     public function index(Request $request): Response
     {
+        $openModal = $request->boolean('create') || $request->filled('edit');
+        $cliente = null;
+        if ($request->filled('edit')) {
+            $cliente = Cliente::query()->findOrFail($request->integer('edit'));
+        }
+
         $clientes = Cliente::query()
             ->when($request->search, fn ($q, $s) => $q->where('name', 'like', "%{$s}%"))
             ->orderByDesc('id_cliente')
             ->paginate(15)
             ->withQueryString();
 
-        return Inertia::render('Admin/Clientes/Index', compact('clientes'));
+        return Inertia::render('Admin/Clientes/Index', [
+            'clientes' => $clientes,
+            'openModal' => $openModal,
+            'cliente' => $cliente,
+        ]);
     }
 
-    public function create(): Response
+    public function create(): RedirectResponse
     {
-        return Inertia::render('Admin/Clientes/Form', ['cliente' => null]);
+        return redirect()->route('admin.clientes.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -46,9 +56,9 @@ class ClienteController extends Controller
         return redirect()->route('admin.clientes.index')->with('success', 'Cliente creado.');
     }
 
-    public function edit(Cliente $cliente): Response
+    public function edit(Cliente $cliente): RedirectResponse
     {
-        return Inertia::render('Admin/Clientes/Form', compact('cliente'));
+        return redirect()->route('admin.clientes.index', ['edit' => $cliente->id_cliente]);
     }
 
     public function update(Request $request, Cliente $cliente): RedirectResponse

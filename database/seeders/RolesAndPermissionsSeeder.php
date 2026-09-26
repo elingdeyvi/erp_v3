@@ -25,6 +25,9 @@ class RolesAndPermissionsSeeder extends Seeder
             'ventas.view', 'ventas.manage',
             'requisiciones.view', 'requisiciones.manage',
             'ordenes_compras.view', 'ordenes_compras.manage',
+            'cotizaciones.view', 'cotizaciones.manage',
+            'pagos.manage',
+            'proyectos.view', 'proyectos.manage',
             'inventario.view', 'inventario.manage',
             'entradas.view', 'entradas.manage',
             'salidas.view', 'salidas.manage',
@@ -74,6 +77,9 @@ class RolesAndPermissionsSeeder extends Seeder
             'dashboard.view',
             'requisiciones.view', 'requisiciones.manage',
             'ordenes_compras.view', 'ordenes_compras.manage',
+            'cotizaciones.view', 'cotizaciones.manage',
+            'pagos.manage',
+            'proyectos.view',
             'proveedores.view', 'proveedores.manage', 'proveedores.*',
             'productos.view',
         ]);
@@ -81,6 +87,8 @@ class RolesAndPermissionsSeeder extends Seeder
         Role::findByName('contabilidad')->syncPermissions([
             'dashboard.view',
             'ordenes_compras.view',
+            'pagos.manage',
+            'cotizaciones.view',
             'ventas.view',
         ]);
 
@@ -89,6 +97,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'inventario.view', 'inventario.manage',
             'entradas.view', 'entradas.manage',
             'salidas.view', 'salidas.manage',
+            'proyectos.view',
             'productos.view',
         ]);
 
@@ -97,6 +106,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'ventas.view',
             'requisiciones.view', 'requisiciones.manage',
             'ordenes_compras.view',
+            'proyectos.view', 'proyectos.manage',
         ]);
 
         $limited = [
@@ -111,22 +121,30 @@ class RolesAndPermissionsSeeder extends Seeder
         }
 
         $demoUsers = [
-            ['email' => 'admin@vertab.com', 'name' => 'Administrador VERTAB', 'role' => 'Admin', 'superadmin' => true],
-            ['email' => 'direccion@vertab.com', 'name' => 'Juan José Antonio Zuñiga', 'role' => 'direccion_general', 'superadmin' => false],
-            ['email' => 'ventas@vertab.com', 'name' => 'Usuario Ventas', 'role' => 'ventas', 'superadmin' => false],
-            ['email' => 'compras@vertab.com', 'name' => 'Candy Degyyes Peralta', 'role' => 'compras', 'superadmin' => false],
-            ['email' => 'almacen@vertab.com', 'name' => 'Santiago Perez Melo', 'role' => 'almacen', 'superadmin' => false],
-            ['email' => 'produccion@vertab.com', 'name' => 'Edgar Rodriguez Flores', 'role' => 'produccion', 'superadmin' => false],
-            ['email' => 'contabilidad@vertab.com', 'name' => 'Angeles Castañeda Ochoa', 'role' => 'contabilidad', 'superadmin' => false],
-            ['email' => 'logistica@vertab.com', 'name' => 'Guillermo Naranjo Arias', 'role' => 'logistica', 'superadmin' => false],
-            ['email' => 'laboratorio@vertab.com', 'name' => 'Yarali Garcia Casango', 'role' => 'laboratorio', 'superadmin' => false],
-            ['email' => 'calidad@vertab.com', 'name' => 'Carlos Michel Montejo', 'role' => 'calidad', 'superadmin' => false],
-            ['email' => 'rh@vertab.com', 'name' => 'Yazmin Patricia Murillo', 'role' => 'recursos_humanos', 'superadmin' => false],
-            ['email' => 'recepcion@vertab.com', 'name' => 'Sarai Priego', 'role' => 'recepcion', 'superadmin' => false],
-            ['email' => 'mantenimiento@vertab.com', 'name' => 'Mantenimiento VERTAB', 'role' => 'mantenimiento', 'superadmin' => false],
+            ['email' => 'admin@obralink.demo', 'name' => 'Administrador ObraLink', 'role' => 'Admin', 'superadmin' => true],
+            ['email' => 'direccion@obralink.demo', 'name' => 'Juan José Antonio Zuñiga', 'role' => 'direccion_general', 'superadmin' => false],
+            ['email' => 'ventas@obralink.demo', 'name' => 'Usuario Ventas', 'role' => 'ventas', 'superadmin' => false],
+            ['email' => 'compras@obralink.demo', 'name' => 'Candy Degyyes Peralta', 'role' => 'compras', 'superadmin' => false],
+            ['email' => 'almacen@obralink.demo', 'name' => 'Santiago Perez Melo', 'role' => 'almacen', 'superadmin' => false],
+            ['email' => 'produccion@obralink.demo', 'name' => 'Edgar Rodriguez Flores', 'role' => 'produccion', 'superadmin' => false],
+            ['email' => 'contabilidad@obralink.demo', 'name' => 'Angeles Castañeda Ochoa', 'role' => 'contabilidad', 'superadmin' => false],
+            ['email' => 'logistica@obralink.demo', 'name' => 'Guillermo Naranjo Arias', 'role' => 'logistica', 'superadmin' => false],
+            ['email' => 'laboratorio@obralink.demo', 'name' => 'Yarali Garcia Casango', 'role' => 'laboratorio', 'superadmin' => false],
+            ['email' => 'calidad@obralink.demo', 'name' => 'Carlos Michel Montejo', 'role' => 'calidad', 'superadmin' => false],
+            ['email' => 'rh@obralink.demo', 'name' => 'Yazmin Patricia Murillo', 'role' => 'recursos_humanos', 'superadmin' => false],
+            ['email' => 'recepcion@obralink.demo', 'name' => 'Sarai Priego', 'role' => 'recepcion', 'superadmin' => false],
+            ['email' => 'mantenimiento@obralink.demo', 'name' => 'Mantenimiento ObraLink', 'role' => 'mantenimiento', 'superadmin' => false],
         ];
 
         foreach ($demoUsers as $data) {
+            $legacyEmails = [
+                str_replace('@obralink.demo', '@vertab.com', $data['email']),
+                str_replace('@obralink.demo', '@ObraLink.com', $data['email']),
+            ];
+            foreach ($legacyEmails as $legacyEmail) {
+                User::query()->where('email', $legacyEmail)->update(['email' => $data['email']]);
+            }
+
             $user = User::query()->updateOrCreate(
                 ['email' => $data['email']],
                 [

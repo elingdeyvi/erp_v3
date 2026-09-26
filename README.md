@@ -1,67 +1,55 @@
-# VERTAB ERP (Laravel 12) — Fase 1
+# ObraLink ERP (Laravel 12)
 
-Migración del ERP Vertab desde **Yii2** (`erp_v2`) hacia **Laravel 12 + Inertia Vue + AdminLTE**.
+ERP de cadena de suministro orientado a obras/proyectos. Stack: **Laravel 12 + Inertia Vue + AdminLTE**.
 
-## Alcance Fase 1 (completado)
+## Marca demo
 
-- Catálogos: clientes, productos, proveedores, unidades, departamentos, **ivas, monedas, centro_costos, configuracion**
-- Operativos: ventas (RS), requisiciones, órdenes de compra, inventario, entradas, salidas
-- Flujos de negocio: cancelar / firmar / enviar (OC, Req, Ventas) con Policies en servidor
-- Stock: entradas/salidas con incremento/decremento y reversión al eliminar; inventario editable
-- Roles Spatie + Policies de negocio (OC / Requisiciones / Ventas)
-- UI AdminLTE en español, marca **VERTAB ERP**
+- Empresa: **ObraLink Construcciones S.A. de C.V.**
+- Producto: **ObraLink ERP**
+- Login demo: `admin@obralink.demo` / `password`
 
-**Diferido a Fase 2+:** laboratorio, CXC, remisiones, facturación, control de ventas, calidad documental, solicitudes almacén/logística, PDF/Excel.
+## Historia demo (datos coincidentes)
 
-## Stack
+Tras `php artisan db:seed`, el proyecto **OL-CORREDOR-SUR** atraviesa toda la cadena:
 
-- Laravel 12, Breeze (Inertia + Vue 3), AdminLTE 4
-- Spatie Laravel Permission
-- MySQL por defecto (misma BD que Yii2: `vertab` en puerto `3307`); dump legado en `database/sql/dbs8924845.sql`
+| Etapa | Módulo | Qué ver |
+|-------|--------|---------|
+| 5 | Proyectos | Corredor Sur (35%) + Planta Norte (12%) |
+| 7 | Ventas | RS del mismo proyecto / cliente Constructora Golfo del Sur |
+| 2 | Requisiciones | Req material frente Corredor Sur |
+| 2 | Cotizaciones | 2 ofertas (Acero Sureste seleccionada, Materiales Tabasco descartada) + 1 abierta en Planta Norte |
+| 2 | Órdenes compra | OC desde cotización seleccionada + pago parcial 50% |
+| 4 | Entradas | Recepción parcial validada vs esa OC |
+| 4 | Salidas | Despacho a frente Corredor Sur |
+| 4 | Inventario | Stock actualizado por entrada/salida |
 
-## Login demo
+## Usuarios demo
 
-Password de todos: `password`
+| Email | Rol |
+|-------|-----|
+| `admin@obralink.demo` | Admin |
+| `direccion@obralink.demo` | Dirección general |
+| `ventas@obralink.demo` | Ventas |
+| `compras@obralink.demo` | Compras |
+| `almacen@obralink.demo` | Almacén |
+| `produccion@obralink.demo` | Producción |
+| `contabilidad@obralink.demo` | Contabilidad |
+| … | (resto de roles `@obralink.demo`) |
 
-| Usuario | Rol / área |
-|---------|------------|
-| `admin@vertab.com` | Admin (superadmin) |
-| `direccion@vertab.com` | Dirección general |
-| `ventas@vertab.com` | Ventas |
-| `compras@vertab.com` | Compras |
-| `almacen@vertab.com` | Almacén |
-| `produccion@vertab.com` | Producción |
-| `contabilidad@vertab.com` | Contabilidad |
-| `logistica@vertab.com` | Logística |
-| `laboratorio@vertab.com` | Laboratorio |
-| `calidad@vertab.com` | QHSE / Calidad |
-| `rh@vertab.com` | Recursos humanos |
-| `recepcion@vertab.com` | Recepción |
-| `mantenimiento@vertab.com` | Mantenimiento |
+Contraseña de todos: `password`
 
-Los seeders cargan catálogos y documentos de ejemplo inspirados en el dump `database/sql/dbs8924845.sql` (clientes KRAP, productos VOS-ALM*, proveedores reales, venta RS, requisiciones, OC, entrada y salida).
-
-Logo: `public/branding/logo.png` (origen Yii2 `web/img/logos/logo.png`).
-
-## Cómo correr
+## Arranque
 
 ```bash
-cd C:\proyecto_personal\personales\erp-v3
 composer install
-pnpm install   # o npm install (si npm falla por NVM, usar pnpm)
-cp .env.example .env   # si aplica
+cp .env.example .env   # APP_NAME="ObraLink ERP"
 php artisan key:generate
-# MySQL: DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=vertab (XAMPP; erp_v2 usaba 3307)
-# Crear BD vacía `vertab` o importar dump y luego migrar/seed según convenga
+# MySQL: DB_DATABASE=vertab (o la que uses)
 php artisan migrate --seed
-pnpm run build
-php artisan serve
+npm install && npm run build
+php artisan serve --port=8001
 ```
 
-Abrir `http://127.0.0.1:8000` e iniciar sesión con `admin@vertab.com` / `password`.
+Abrir `http://127.0.0.1:8001` con `admin@obralink.demo` / `password`.
 
-## Documentación
-
-- Reglas de negocio: `docs/reglas_negocio_modulos_criticos.md`
-- Resumen migración: `docs/MIGRACION_YII2.md`
-- Dump legado: `database/sql/dbs8924845.sql` (import MySQL futuro)
+App móvil Capacitor: [`mobile/`](mobile/README.md) — `com.obralink.erp`.

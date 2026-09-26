@@ -1,40 +1,103 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link, router } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import BsModal from '@/Components/BsModal.vue';
+import ConfirmModal from '@/Components/ConfirmModal.vue';
+import ModuleGroupTabs from '@/Components/ModuleGroupTabs.vue';
+import FormFields from './FormFields.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
 
-const props = defineProps({ ivas: { type: [Object, Array], default: () => ({ data: [] }) } });
+const props = defineProps({
+    ivas: { type: [Object, Array], default: () => ({ data: [] }) },
+    openModal: { type: Boolean, default: false },
+    iva: { type: Object, default: null },
+});
+
 const rows = computed(() => (Array.isArray(props.ivas) ? props.ivas : props.ivas?.data ?? []));
-const destroy = (id) => {
-    if (confirm('¿Eliminar IVA?')) router.delete(route('admin.ivas.destroy', id));
+const showForm = ref(false);
+const showConfirm = ref(false);
+const selected = ref(null);
+const deletingId = ref(null);
+const deleting = ref(false);
+
+const modalTitle = computed(() => (selected.value?.id_iva ? 'Editar IVA' : 'Nuevo IVA'));
+
+watch(
+    () => [props.openModal, props.iva],
+    ([open, iva]) => {
+        if (open) {
+            selected.value = iva;
+            showForm.value = true;
+        }
+    },
+    { immediate: true },
+);
+
+const openCreate = () => router.get(route('admin.ivas.index'), { create: 1 }, { preserveState: true, preserveScroll: true });
+const openEdit = (row) => router.get(route('admin.ivas.index'), { edit: row.id_iva }, { preserveState: true, preserveScroll: true });
+const closeForm = () => {
+    showForm.value = false;
+    selected.value = null;
+    router.get(route('admin.ivas.index'), {}, { preserveState: true, preserveScroll: true, replace: true });
+};
+const askDelete = (id) => {
+    deletingId.value = id;
+    showConfirm.value = true;
+};
+const confirmDelete = () => {
+    deleting.value = true;
+    router.delete(route('admin.ivas.destroy', deletingId.value), {
+        preserveScroll: true,
+        onFinish: () => {
+            deleting.value = false;
+            showConfirm.value = false;
+            deletingId.value = null;
+        },
+    });
 };
 </script>
 
 <template>
-    <Head title="IVAs — VERTAB ERP" />
+    <Head title="IVAs — ObraLink ERP" />
     <AuthenticatedLayout>
         <template #header><h3 class="mb-0">IVAs</h3></template>
+        <ModuleGroupTabs group="catalogos" />
         <div class="card">
             <div class="card-header d-flex justify-content-between">
                 <h3 class="card-title mb-0">Listado</h3>
-                <Link :href="route('admin.ivas.create')" class="btn btn-sm btn-primary"><i class="fa-solid fa-plus me-1"></i>Nuevo</Link>
+                <button type="button" class="btn btn-sm btn-primary" @click="openCreate">
+                    <i class="fa-solid fa-plus me-1"></i>Nuevo
+                </button>
             </div>
             <div class="card-body table-responsive p-0">
                 <table class="table table-hover mb-0">
-                    <thead><tr><th>#</th><th>IVA %</th><th>Status</th><th class="text-end">Acciones</th></tr></thead>
+                    <thead><tr><th>#</th><th>IVA %</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
                     <tbody>
                         <tr v-for="row in rows" :key="row.id_iva">
                             <td>{{ row.id_iva }}</td>
                             <td>{{ row.iva }}%</td>
                             <td>{{ row.status }}</td>
                             <td class="text-end">
-                                <Link :href="route('admin.ivas.edit', row.id_iva)" class="btn btn-sm btn-outline-primary me-1">Editar</Link>
-                                <button class="btn btn-sm btn-outline-danger" @click="destroy(row.id_iva)">Eliminar</button>
+                                <button type="button" class="btn btn-sm btn-outline-primary me-1" @click="openEdit(row)">Editar</button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" @click="askDelete(row.id_iva)">Eliminar</button>
                             </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </div>
+
+        <BsModal v-model:show="showForm" :title="modalTitle" size="lg" @close="closeForm">
+            <FormFields :iva="selected" embedded @cancel="closeForm" @saved="closeForm" />
+        </BsModal>
+
+        <ConfirmModal
+            v-model:show="showConfirm"
+            title="Eliminar IVA"
+            message="¿Eliminar este IVA?"
+            confirm-text="Eliminar"
+            :processing="deleting"
+            @confirm="confirmDelete"
+        />
     </AuthenticatedLayout>
 </template>

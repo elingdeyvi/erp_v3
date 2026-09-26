@@ -1,0 +1,14 @@
+{
+  "appId": "com.ObraLink.erp",
+  "appName": "ObraLink ERP",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

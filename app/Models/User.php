@@ -6,12 +6,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, HasRoles, Notifiable;
+    use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
     protected $fillable = [
         'name',
@@ -46,5 +47,11 @@ class User extends Authenticatable
     {
         return $this->superadmin
             || $this->hasAnyRole(['Admin', 'compras', 'contabilidad', 'direccion_general']);
+    }
+
+    /** Solo Admin (rol) o bandera superadmin pueden editar marca/tema. */
+    public function canManageEmpresa(): bool
+    {
+        return (bool) $this->superadmin || $this->hasRole('Admin');
     }
 }

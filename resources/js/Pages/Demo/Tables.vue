@@ -20,7 +20,7 @@ const products = [
             <h3 class="mb-0">Tablas</h3>
         </template>
         <template #breadcrumb>
-            <li class="breadcrumb-item"><Link :href="route('dashboard')">Home</Link></li>
+            <li class="breadcrumb-item"><Link :href="route('dashboard')">Inicio</Link></li>
             <li class="breadcrumb-item active">Tablas</li>
         </template>
 

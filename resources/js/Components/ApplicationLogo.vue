@@ -1,3 +1,3 @@
 <template>
-    <img src="/branding/logo.png" alt="VERTAB" class="app-logo" />
+    <img src="/branding/logo-mark.png" alt="ObraLink" class="app-logo" />
 </template>

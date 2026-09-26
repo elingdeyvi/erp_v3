@@ -13,6 +13,13 @@ class InventarioController extends Controller
 {
     public function index(Request $request): Response
     {
+        $openModal = $request->filled('edit');
+        $item = null;
+        if ($openModal) {
+            abort_unless($request->user()->can('inventario.manage'), 403);
+            $item = Inventario::query()->with('producto.unidad')->findOrFail($request->integer('edit'));
+        }
+
         $inventario = Inventario::query()
             ->with('producto.unidad')
             ->when($request->search, function ($q, $s) {
@@ -25,16 +32,16 @@ class InventarioController extends Controller
         return Inertia::render('Admin/Inventario/Index', [
             'inventario' => $inventario,
             'canManage' => $request->user()->can('inventario.manage'),
+            'openModal' => $openModal,
+            'item' => $item,
         ]);
     }
 
-    public function edit(Inventario $inventario): Response
+    public function edit(Inventario $inventario): RedirectResponse
     {
         abort_unless(request()->user()->can('inventario.manage'), 403);
 
-        $inventario->load('producto.unidad');
-
-        return Inertia::render('Admin/Inventario/Form', compact('inventario'));
+        return redirect()->route('admin.inventario.index', ['edit' => $inventario->id_inventario]);
     }
 
     public function update(Request $request, Inventario $inventario): RedirectResponse

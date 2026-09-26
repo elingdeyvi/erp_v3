@@ -18,6 +18,12 @@ class ProductoController extends Controller
 {
     public function index(Request $request): Response
     {
+        $openModal = $request->boolean('create') || $request->filled('edit');
+        $producto = null;
+        if ($request->filled('edit')) {
+            $producto = Producto::query()->findOrFail($request->integer('edit'));
+        }
+
         $productos = Producto::query()
             ->with(['unidad', 'proveedor', 'moneda'])
             ->when($request->search, fn ($q, $s) => $q->where('nombre', 'like', "%{$s}%")->orWhere('clv_producto', 'like', "%{$s}%"))
@@ -25,12 +31,20 @@ class ProductoController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return Inertia::render('Admin/Productos/Index', compact('productos'));
+        return Inertia::render('Admin/Productos/Index', [
+            'productos' => $productos,
+            'unidades' => Unidad::query()->where('status', 1)->orderBy('unidad')->get(),
+            'proveedores' => Proveedor::query()->where('status', 1)->orderBy('razon_social')->get(),
+            'monedas' => Moneda::query()->where('status', 1)->orderBy('tipo_moneda')->get(),
+            'departamentos' => Departamento::query()->where('status', 1)->orderBy('departamento')->get(),
+            'openModal' => $openModal,
+            'producto' => $producto,
+        ]);
     }
 
-    public function create(): Response
+    public function create(): RedirectResponse
     {
-        return Inertia::render('Admin/Productos/Form', $this->formData());
+        return redirect()->route('admin.productos.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -45,9 +59,9 @@ class ProductoController extends Controller
         return redirect()->route('admin.productos.index')->with('success', 'Producto creado.');
     }
 
-    public function edit(Producto $producto): Response
+    public function edit(Producto $producto): RedirectResponse
     {
-        return Inertia::render('Admin/Productos/Form', $this->formData($producto));
+        return redirect()->route('admin.productos.index', ['edit' => $producto->id_producto]);
     }
 
     public function update(Request $request, Producto $producto): RedirectResponse
@@ -65,17 +79,6 @@ class ProductoController extends Controller
         $producto->delete();
 
         return redirect()->route('admin.productos.index')->with('success', 'Producto eliminado.');
-    }
-
-    private function formData(?Producto $producto = null): array
-    {
-        return [
-            'producto' => $producto,
-            'unidades' => Unidad::query()->where('status', 1)->orderBy('unidad')->get(),
-            'proveedores' => Proveedor::query()->where('status', 1)->orderBy('razon_social')->get(),
-            'monedas' => Moneda::query()->where('status', 1)->orderBy('tipo_moneda')->get(),
-            'departamentos' => Departamento::query()->where('status', 1)->orderBy('departamento')->get(),
-        ];
     }
 
     private function validated(Request $request, ?Producto $producto = null): array

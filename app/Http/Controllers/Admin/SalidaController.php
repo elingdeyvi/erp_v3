@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DetalleSalida;
 use App\Models\Inventario;
 use App\Models\Producto;
+use App\Models\Proyecto;
 use App\Models\Salida;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,23 +19,25 @@ class SalidaController extends Controller
 {
     public function index(Request $request): Response
     {
-        $salidas = Salida::query()->with('usuario')->orderByDesc('id_salida')->paginate(15);
+        $openModal = $request->boolean('create');
+        if ($openModal) {
+            abort_unless($request->user()->can('salidas.manage'), 403);
+        }
 
         return Inertia::render('Admin/Salidas/Index', [
-            'salidas' => $salidas,
+            'salidas' => Salida::query()->with('usuario')->orderByDesc('id_salida')->paginate(15),
             'canManage' => $request->user()->can('salidas.manage'),
+            'openModal' => $openModal,
+            'productos' => Producto::query()->where('status', 1)->orderBy('nombre')->get(),
+            'proyectos' => Proyecto::query()->where('status', 1)->orderBy('nombre')->get(['id_proyecto', 'nombre', 'clave']),
         ]);
     }
 
-    public function create(): Response
+    public function create(): RedirectResponse
     {
         abort_unless(request()->user()->can('salidas.manage'), 403);
 
-        return Inertia::render('Admin/Salidas/Form', [
-            'salida' => null,
-            'productos' => Producto::query()->where('status', 1)->orderBy('nombre')->get(),
-            'inventario' => Inventario::query()->with('producto')->get()->keyBy('id_producto'),
-        ]);
+        return redirect()->route('admin.salidas.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -43,6 +46,7 @@ class SalidaController extends Controller
 
         $data = $request->validate([
             'fecha' => 'required|date',
+            'id_proyecto' => 'nullable|integer',
             'envia' => 'nullable|string|max:300',
             'transporta' => 'nullable|string|max:300',
             'recibe' => 'nullable|string|max:300',

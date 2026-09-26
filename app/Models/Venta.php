@@ -18,6 +18,7 @@ class Venta extends Model
         'descripcion',
         'status',
         'id_cliente',
+        'id_proyecto',
         'observaciones',
         'autoriza',
         'oc',
@@ -50,6 +51,11 @@ class Venta extends Model
     public function cliente(): BelongsTo
     {
         return $this->belongsTo(Cliente::class, 'id_cliente', 'id_cliente');
+    }
+
+    public function proyecto(): BelongsTo
+    {
+        return $this->belongsTo(Proyecto::class, 'id_proyecto', 'id_proyecto');
     }
 
     public function detalles(): HasMany

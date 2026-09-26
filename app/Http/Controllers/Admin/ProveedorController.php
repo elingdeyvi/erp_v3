@@ -14,21 +14,29 @@ class ProveedorController extends Controller
 {
     public function index(Request $request): Response
     {
+        $openModal = $request->boolean('create') || $request->filled('edit');
+        $proveedor = null;
+        if ($request->filled('edit')) {
+            $proveedor = Proveedor::query()->findOrFail($request->integer('edit'));
+        }
+
         $proveedores = Proveedor::query()
             ->when($request->search, fn ($q, $s) => $q->where('razon_social', 'like', "%{$s}%")->orWhere('alias', 'like', "%{$s}%"))
             ->orderByDesc('id_proveedor')
             ->paginate(15)
             ->withQueryString();
 
-        return Inertia::render('Admin/Proveedores/Index', compact('proveedores'));
+        return Inertia::render('Admin/Proveedores/Index', [
+            'proveedores' => $proveedores,
+            'monedas' => Moneda::query()->where('status', 1)->get(),
+            'openModal' => $openModal,
+            'proveedor' => $proveedor,
+        ]);
     }
 
-    public function create(): Response
+    public function create(): RedirectResponse
     {
-        return Inertia::render('Admin/Proveedores/Form', [
-            'proveedor' => null,
-            'monedas' => Moneda::query()->where('status', 1)->get(),
-        ]);
+        return redirect()->route('admin.proveedores.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -38,12 +46,9 @@ class ProveedorController extends Controller
         return redirect()->route('admin.proveedores.index')->with('success', 'Proveedor creado.');
     }
 
-    public function edit(Proveedor $proveedor): Response
+    public function edit(Proveedor $proveedor): RedirectResponse
     {
-        return Inertia::render('Admin/Proveedores/Form', [
-            'proveedor' => $proveedor,
-            'monedas' => Moneda::query()->where('status', 1)->get(),
-        ]);
+        return redirect()->route('admin.proveedores.index', ['edit' => $proveedor->id_proveedor]);
     }
 
     public function update(Request $request, Proveedor $proveedor): RedirectResponse

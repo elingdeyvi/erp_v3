@@ -1,36 +1,95 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
-import { usePermissions } from '@/composables/usePermissions';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import SidebarMenu from '@/Components/SidebarMenu.vue';
+import ThemeSwitcher from '@/Components/ThemeSwitcher.vue';
+import { getStoredThemeColor } from '@/composables/useTheme';
 
 const page = usePage();
-const { can } = usePermissions();
 const user = computed(() => page.props.auth.user);
+const empresa = computed(() => page.props.empresa || {});
 const flashSuccess = computed(() => page.props.flash?.success);
 const flashError = computed(() => page.props.flash?.error);
+const themeHex = ref((empresa.value.color_primario || getStoredThemeColor()).replace('#', ''));
+const brandName = computed(() => empresa.value.nombre_corto || 'ObraLink');
+const brandSub = computed(() => (empresa.value.nombre_largo || 'ERP').replace(brandName.value, '').trim() || 'ERP');
+const brandLogo = computed(() => empresa.value.logo_url || '/branding/logo-mark.png');
 const avatarUrl = computed(
     () =>
-        `https://ui-avatars.com/api/?name=${encodeURIComponent(user.value?.name || 'U')}&background=0D6EFD&color=fff`,
+        `https://ui-avatars.com/api/?name=${encodeURIComponent(user.value?.name || 'U')}&background=${themeHex.value}&color=fff`,
 );
 const avatarLightUrl = computed(
     () =>
-        `https://ui-avatars.com/api/?name=${encodeURIComponent(user.value?.name || 'U')}&background=ffffff&color=0D6EFD`,
+        `https://ui-avatars.com/api/?name=${encodeURIComponent(user.value?.name || 'U')}&background=ffffff&color=${themeHex.value}`,
 );
-const sidebarOpen = ref(true);
 
-const toggleSidebar = () => {
-    document.body.classList.toggle('sidebar-collapse');
-    sidebarOpen.value = !sidebarOpen.value;
+const MOBILE_MQ = '(max-width: 991.98px)';
+const isMobile = () => window.matchMedia(MOBILE_MQ).matches;
+
+const syncThemeFromDom = () => {
+    const fromAttr = document.documentElement.getAttribute('data-theme-color');
+    themeHex.value = (fromAttr || getStoredThemeColor()).replace('#', '');
 };
+
+/** AdminLTE 4: móvil usa sidebar-open; desktop usa sidebar-collapse */
+const toggleSidebar = () => {
+    const body = document.body;
+    if (isMobile()) {
+        const opening = !body.classList.contains('sidebar-open');
+        body.classList.toggle('sidebar-open', opening);
+        body.classList.toggle('sidebar-collapse', !opening);
+    } else {
+        body.classList.toggle('sidebar-collapse');
+        body.classList.remove('sidebar-open');
+    }
+};
+
+const closeMobileSidebar = () => {
+    if (!isMobile()) return;
+    document.body.classList.remove('sidebar-open');
+    document.body.classList.add('sidebar-collapse');
+};
+
+const syncSidebarToViewport = () => {
+    const body = document.body;
+    if (isMobile()) {
+        if (!body.classList.contains('sidebar-open')) {
+            body.classList.add('sidebar-collapse');
+        }
+    } else {
+        body.classList.remove('sidebar-open');
+        body.classList.remove('sidebar-collapse');
+    }
+};
+
+let themeObserver = null;
+let removeInertiaListener = null;
 
 onMounted(() => {
     document.body.classList.add('layout-fixed', 'sidebar-expand-lg', 'bg-body-tertiary');
+    syncSidebarToViewport();
+    syncThemeFromDom();
+    window.addEventListener('storage', syncThemeFromDom);
+    window.addEventListener('resize', syncSidebarToViewport);
+    themeObserver = new MutationObserver(syncThemeFromDom);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme-color'],
+    });
+    removeInertiaListener = router.on('navigate', () => closeMobileSidebar());
 });
 
-const isActive = (names) => {
-    const current = route().current();
-    return names.some((name) => current === name || current?.startsWith(`${name}.`) || current?.startsWith(name));
-};
+onUnmounted(() => {
+    window.removeEventListener('storage', syncThemeFromDom);
+    window.removeEventListener('resize', syncSidebarToViewport);
+    themeObserver?.disconnect();
+    removeInertiaListener?.();
+});
+
+watch(
+    () => page.url,
+    () => closeMobileSidebar(),
+);
 </script>
 
 <template>
@@ -39,7 +98,14 @@ const isActive = (names) => {
             <div class="container-fluid">
                 <ul class="navbar-nav">
                     <li class="nav-item">
-                        <a class="nav-link" href="#" role="button" @click.prevent="toggleSidebar">
+                        <a
+                            class="nav-link"
+                            href="#"
+                            role="button"
+                            aria-label="Abrir o cerrar menú"
+                            data-lte-toggle="sidebar"
+                            @click.prevent="toggleSidebar"
+                        >
                             <i class="fa-solid fa-bars"></i>
                         </a>
                     </li>
@@ -49,6 +115,7 @@ const isActive = (names) => {
                 </ul>
 
                 <ul class="navbar-nav ms-auto">
+                    <ThemeSwitcher />
                     <li class="nav-item dropdown user-menu">
                         <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
                             <img :src="avatarUrl" class="user-image rounded-circle shadow" alt="User" width="32" height="32" />
@@ -62,9 +129,22 @@ const isActive = (names) => {
                                     <small>{{ user?.email }}</small>
                                 </p>
                             </li>
-                            <li class="user-footer">
-                                <Link :href="route('profile.edit')" class="btn btn-default btn-flat">Perfil</Link>
-                                <Link :href="route('logout')" method="post" as="button" class="btn btn-default btn-flat float-end">
+                            <li class="user-footer d-flex flex-wrap gap-2 justify-content-between">
+                                <Link :href="route('profile.edit')" class="btn btn-default btn-flat">
+                                    Ver perfil
+                                </Link>
+                                <Link
+                                    :href="route('profile.edit') + '#cambiar-password'"
+                                    class="btn btn-default btn-flat"
+                                >
+                                    Contraseña
+                                </Link>
+                                <Link
+                                    :href="route('logout')"
+                                    method="post"
+                                    as="button"
+                                    class="btn btn-default btn-flat"
+                                >
                                     Salir
                                 </Link>
                             </li>
@@ -74,135 +154,22 @@ const isActive = (names) => {
             </div>
         </nav>
 
+        <div class="sidebar-overlay" aria-hidden="true" @click="closeMobileSidebar"></div>
+
         <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
             <div class="sidebar-brand">
-                <Link :href="route('dashboard')" class="brand-link d-flex align-items-center gap-2">
-                    <img src="/branding/logo.png" alt="VERTAB" class="brand-logo" />
-                    <span class="brand-text app-brand-text">VERTAB ERP</span>
+                <Link :href="route('dashboard')" class="brand-link d-flex align-items-center gap-2" @click="closeMobileSidebar">
+                    <img :src="brandLogo" :alt="brandName" class="brand-logo" />
+                    <span class="brand-text app-brand-text">
+                        <span class="brand-name">{{ brandName }}</span>
+                        <span class="brand-sub">{{ brandSub }}</span>
+                    </span>
                 </Link>
             </div>
 
             <div class="sidebar-wrapper">
                 <nav class="mt-2">
-                    <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="navigation" data-accordion="false">
-                        <li class="nav-header">PRINCIPAL</li>
-                        <li v-if="can('dashboard.view')" class="nav-item">
-                            <Link :href="route('dashboard')" class="nav-link" :class="{ active: isActive(['dashboard']) }">
-                                <i class="nav-icon fa-solid fa-gauge-high"></i>
-                                <p>Dashboard</p>
-                            </Link>
-                        </li>
-
-                        <template v-if="can('clientes.view') || can('productos.view') || can('proveedores.view') || can('unidades.view') || can('departamentos.view') || can('catalogos.manage')">
-                            <li class="nav-header">CATÁLOGOS</li>
-                            <li v-if="can('clientes.view') || can('clientes.*')" class="nav-item">
-                                <Link :href="route('admin.clientes.index')" class="nav-link" :class="{ active: isActive(['admin.clientes']) }">
-                                    <i class="nav-icon fa-solid fa-building"></i>
-                                    <p>Clientes</p>
-                                </Link>
-                            </li>
-                            <li v-if="can('productos.view') || can('productos.*')" class="nav-item">
-                                <Link :href="route('admin.productos.index')" class="nav-link" :class="{ active: isActive(['admin.productos']) }">
-                                    <i class="nav-icon fa-solid fa-box"></i>
-                                    <p>Productos</p>
-                                </Link>
-                            </li>
-                            <li v-if="can('proveedores.view') || can('proveedores.*')" class="nav-item">
-                                <Link :href="route('admin.proveedores.index')" class="nav-link" :class="{ active: isActive(['admin.proveedores']) }">
-                                    <i class="nav-icon fa-solid fa-truck"></i>
-                                    <p>Proveedores</p>
-                                </Link>
-                            </li>
-                            <li v-if="can('unidades.view') || can('unidades.*')" class="nav-item">
-                                <Link :href="route('admin.unidades.index')" class="nav-link" :class="{ active: isActive(['admin.unidades']) }">
-                                    <i class="nav-icon fa-solid fa-ruler"></i>
-                                    <p>Unidades</p>
-                                </Link>
-                            </li>
-                            <li v-if="can('departamentos.view') || can('departamentos.*') || can('catalogos.manage')" class="nav-item">
-                                <Link :href="route('admin.departamentos.index')" class="nav-link" :class="{ active: isActive(['admin.departamentos']) }">
-                                    <i class="nav-icon fa-solid fa-sitemap"></i>
-                                    <p>Departamentos</p>
-                                </Link>
-                            </li>
-                            <li v-if="can('catalogos.manage')" class="nav-item">
-                                <Link :href="route('admin.ivas.index')" class="nav-link" :class="{ active: isActive(['admin.ivas']) }">
-                                    <i class="nav-icon fa-solid fa-percent"></i>
-                                    <p>IVAs</p>
-                                </Link>
-                            </li>
-                            <li v-if="can('catalogos.manage')" class="nav-item">
-                                <Link :href="route('admin.monedas.index')" class="nav-link" :class="{ active: isActive(['admin.monedas']) }">
-                                    <i class="nav-icon fa-solid fa-coins"></i>
-                                    <p>Monedas</p>
-                                </Link>
-                            </li>
-                            <li v-if="can('catalogos.manage')" class="nav-item">
-                                <Link :href="route('admin.centro-costos.index')" class="nav-link" :class="{ active: isActive(['admin.centro-costos']) }">
-                                    <i class="nav-icon fa-solid fa-diagram-project"></i>
-                                    <p>Centros de costo</p>
-                                </Link>
-                            </li>
-                            <li v-if="can('catalogos.manage')" class="nav-item">
-                                <Link :href="route('admin.configuracion.index')" class="nav-link" :class="{ active: isActive(['admin.configuracion']) }">
-                                    <i class="nav-icon fa-solid fa-sliders"></i>
-                                    <p>Configuración</p>
-                                </Link>
-                            </li>
-                        </template>
-
-                        <template v-if="can('ventas.view') || can('requisiciones.view') || can('ordenes_compras.view')">
-                            <li class="nav-header">OPERACIONES</li>
-                            <li v-if="can('ventas.view')" class="nav-item">
-                                <Link :href="route('admin.ventas.index')" class="nav-link" :class="{ active: isActive(['admin.ventas']) }">
-                                    <i class="nav-icon fa-solid fa-file-invoice-dollar"></i>
-                                    <p>Ventas (RS)</p>
-                                </Link>
-                            </li>
-                            <li v-if="can('requisiciones.view')" class="nav-item">
-                                <Link :href="route('admin.requisiciones.index')" class="nav-link" :class="{ active: isActive(['admin.requisiciones']) }">
-                                    <i class="nav-icon fa-solid fa-clipboard-list"></i>
-                                    <p>Requisiciones</p>
-                                </Link>
-                            </li>
-                            <li v-if="can('ordenes_compras.view')" class="nav-item">
-                                <Link :href="route('admin.ordenes-compras.index')" class="nav-link" :class="{ active: isActive(['admin.ordenes-compras']) }">
-                                    <i class="nav-icon fa-solid fa-cart-shopping"></i>
-                                    <p>Órdenes de compra</p>
-                                </Link>
-                            </li>
-                        </template>
-
-                        <template v-if="can('inventario.view') || can('entradas.view') || can('salidas.view')">
-                            <li class="nav-header">ALMACÉN</li>
-                            <li v-if="can('inventario.view')" class="nav-item">
-                                <Link :href="route('admin.inventario.index')" class="nav-link" :class="{ active: isActive(['admin.inventario']) }">
-                                    <i class="nav-icon fa-solid fa-warehouse"></i>
-                                    <p>Inventario</p>
-                                </Link>
-                            </li>
-                            <li v-if="can('entradas.view')" class="nav-item">
-                                <Link :href="route('admin.entradas.index')" class="nav-link" :class="{ active: isActive(['admin.entradas']) }">
-                                    <i class="nav-icon fa-solid fa-arrow-down"></i>
-                                    <p>Entradas</p>
-                                </Link>
-                            </li>
-                            <li v-if="can('salidas.view')" class="nav-item">
-                                <Link :href="route('admin.salidas.index')" class="nav-link" :class="{ active: isActive(['admin.salidas']) }">
-                                    <i class="nav-icon fa-solid fa-arrow-up"></i>
-                                    <p>Salidas</p>
-                                </Link>
-                            </li>
-                        </template>
-
-                        <li class="nav-header">CUENTA</li>
-                        <li class="nav-item">
-                            <Link :href="route('profile.edit')" class="nav-link" :class="{ active: isActive(['profile.edit']) }">
-                                <i class="nav-icon fa-solid fa-user-gear"></i>
-                                <p>Perfil</p>
-                            </Link>
-                        </li>
-                    </ul>
+                    <SidebarMenu />
                 </nav>
             </div>
         </aside>
@@ -234,10 +201,10 @@ const isActive = (names) => {
         </main>
 
         <footer class="app-footer">
-            <div class="float-end d-none d-sm-inline">Laravel 12 · Vue 3 · AdminLTE · Fase 1</div>
+            <div class="float-end d-none d-sm-inline">ObraLink ERP</div>
             <strong>
                 Copyright &copy; {{ new Date().getFullYear() }}
-                <a href="#">VERTAB ERP</a>.
+                <a href="#">ObraLink ERP</a>.
             </strong>
         </footer>
     </div>

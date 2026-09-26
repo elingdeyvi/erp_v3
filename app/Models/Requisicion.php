@@ -18,6 +18,7 @@ class Requisicion extends Model
     protected $fillable = [
         'fecha',
         'id_cc',
+        'id_proyecto',
         'id_departamento',
         'comentarios',
         'urgencia',
@@ -52,6 +53,11 @@ class Requisicion extends Model
     public function centroCosto(): BelongsTo
     {
         return $this->belongsTo(CentroCosto::class, 'id_cc', 'id_cc');
+    }
+
+    public function proyecto(): BelongsTo
+    {
+        return $this->belongsTo(Proyecto::class, 'id_proyecto', 'id_proyecto');
     }
 
     public function usuario(): BelongsTo

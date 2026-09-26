@@ -38,7 +38,7 @@ const roleBadge = (role) => {
             <h3 class="mb-0">Usuarios</h3>
         </template>
         <template #breadcrumb>
-            <li class="breadcrumb-item"><Link :href="route('dashboard')">Home</Link></li>
+            <li class="breadcrumb-item"><Link :href="route('dashboard')">Inicio</Link></li>
             <li class="breadcrumb-item active">Usuarios</li>
         </template>
 
@@ -64,7 +64,7 @@ const roleBadge = (role) => {
                         <tr>
                             <th style="width: 50px">#</th>
                             <th>Nombre</th>
-                            <th>Email</th>
+                            <th>Correo</th>
                             <th>Rol</th>
                             <th>Estado</th>
                             <th class="text-end">Acciones</th>

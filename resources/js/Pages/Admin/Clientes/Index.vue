@@ -1,25 +1,73 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link, router } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import BsModal from '@/Components/BsModal.vue';
+import ConfirmModal from '@/Components/ConfirmModal.vue';
+import ModuleGroupTabs from '@/Components/ModuleGroupTabs.vue';
+import FormFields from './FormFields.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
 
 const props = defineProps({
     clientes: { type: [Object, Array], default: () => ({ data: [] }) },
+    openModal: { type: Boolean, default: false },
+    cliente: { type: Object, default: null },
 });
+
 const rows = computed(() => (Array.isArray(props.clientes) ? props.clientes : props.clientes?.data ?? []));
-const destroy = (id) => {
-    if (confirm('¿Eliminar cliente?')) router.delete(route('admin.clientes.destroy', id));
+const showForm = ref(false);
+const showConfirm = ref(false);
+const selected = ref(null);
+const deletingId = ref(null);
+const deleting = ref(false);
+
+const modalTitle = computed(() => (selected.value?.id_cliente ? 'Editar cliente' : 'Nuevo cliente'));
+
+watch(
+    () => [props.openModal, props.cliente],
+    ([open, cliente]) => {
+        if (open) {
+            selected.value = cliente;
+            showForm.value = true;
+        }
+    },
+    { immediate: true },
+);
+
+const openCreate = () => router.get(route('admin.clientes.index'), { create: 1 }, { preserveState: true, preserveScroll: true });
+const openEdit = (row) => router.get(route('admin.clientes.index'), { edit: row.id_cliente }, { preserveState: true, preserveScroll: true });
+const closeForm = () => {
+    showForm.value = false;
+    selected.value = null;
+    router.get(route('admin.clientes.index'), {}, { preserveState: true, preserveScroll: true, replace: true });
+};
+const askDelete = (id) => {
+    deletingId.value = id;
+    showConfirm.value = true;
+};
+const confirmDelete = () => {
+    deleting.value = true;
+    router.delete(route('admin.clientes.destroy', deletingId.value), {
+        preserveScroll: true,
+        onFinish: () => {
+            deleting.value = false;
+            showConfirm.value = false;
+            deletingId.value = null;
+        },
+    });
 };
 </script>
 
 <template>
-    <Head title="Clientes — VERTAB ERP" />
+    <Head title="Clientes — ObraLink ERP" />
     <AuthenticatedLayout>
         <template #header><h3 class="mb-0">Clientes</h3></template>
+        <ModuleGroupTabs group="cliente" />
         <div class="card">
             <div class="card-header d-flex justify-content-between">
                 <h3 class="card-title mb-0">Listado</h3>
-                <Link :href="route('admin.clientes.create')" class="btn btn-sm btn-primary"><i class="fa-solid fa-plus me-1"></i>Nuevo</Link>
+                <button type="button" class="btn btn-sm btn-primary" @click="openCreate">
+                    <i class="fa-solid fa-plus me-1"></i>Nuevo
+                </button>
             </div>
             <div class="card-body table-responsive p-0">
                 <table class="table table-hover mb-0">
@@ -32,13 +80,26 @@ const destroy = (id) => {
                             <td>{{ c.correo }}</td>
                             <td>{{ c.telefono }}</td>
                             <td class="text-end">
-                                <Link :href="route('admin.clientes.edit', c.id_cliente)" class="btn btn-sm btn-outline-primary me-1">Editar</Link>
-                                <button class="btn btn-sm btn-outline-danger" @click="destroy(c.id_cliente)">Eliminar</button>
+                                <button type="button" class="btn btn-sm btn-outline-primary me-1" @click="openEdit(c)">Editar</button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" @click="askDelete(c.id_cliente)">Eliminar</button>
                             </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </div>
+
+        <BsModal v-model:show="showForm" :title="modalTitle" size="lg" @close="closeForm">
+            <FormFields :cliente="selected" embedded @cancel="closeForm" @saved="closeForm" />
+        </BsModal>
+
+        <ConfirmModal
+            v-model:show="showConfirm"
+            title="Eliminar cliente"
+            message="¿Eliminar este cliente?"
+            confirm-text="Eliminar"
+            :processing="deleting"
+            @confirm="confirmDelete"
+        />
     </AuthenticatedLayout>
 </template>
