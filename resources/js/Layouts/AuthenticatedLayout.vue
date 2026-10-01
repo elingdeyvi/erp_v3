@@ -10,6 +10,10 @@ const user = computed(() => page.props.auth.user);
 const empresa = computed(() => page.props.empresa || {});
 const flashSuccess = computed(() => page.props.flash?.success);
 const flashError = computed(() => page.props.flash?.error);
+const sessionExpired = computed(() => {
+    const err = page.props.errors?.sesion;
+    return Array.isArray(err) ? err[0] : err || null;
+});
 const themeHex = ref((empresa.value.color_primario || getStoredThemeColor()).replace('#', ''));
 const brandName = computed(() => empresa.value.nombre_corto || 'ObraLink');
 const brandSub = computed(() => (empresa.value.nombre_largo || 'ERP').replace(brandName.value, '').trim() || 'ERP');
@@ -177,6 +181,9 @@ watch(
         <main class="app-main">
             <div v-if="flashSuccess" class="alert alert-success m-3 mb-0">{{ flashSuccess }}</div>
             <div v-if="flashError" class="alert alert-danger m-3 mb-0">{{ flashError }}</div>
+            <div v-if="sessionExpired" class="alert alert-warning m-3 mb-0">
+                {{ sessionExpired }}
+            </div>
 
             <div class="app-content-header" v-if="$slots.header">
                 <div class="container-fluid">
